@@ -1,12 +1,12 @@
 module github.com/thkukuk/mqtt-exporter
 
-go 1.21
+go 1.26.0
 
 require (
-	github.com/eclipse/paho.mqtt.golang v1.4.3
-	github.com/influxdata/influxdb-client-go/v2 v2.13.0
-	github.com/sirupsen/logrus v1.9.3
-	github.com/spf13/cobra v1.8.0
+	github.com/eclipse/paho.mqtt.golang v1.5.2
+	github.com/influxdata/influxdb-client-go/v2 v2.14.0
+	github.com/sirupsen/logrus v1.10.2
+	github.com/spf13/cobra v1.10.2
 	github.com/thedevsaddam/gojsonq/v2 v2.5.2
 	gopkg.in/yaml.v3 v3.0.1
 )
@@ -14,12 +14,12 @@ require (
 require (
 	github.com/apapsch/go-jsonmerge/v2 v2.0.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
-	github.com/gorilla/websocket v1.5.1 // indirect
+	github.com/gorilla/websocket v1.5.3 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/influxdata/line-protocol v0.0.0-20210922203350-b1ad95c89adf // indirect
-	github.com/oapi-codegen/runtime v1.1.1 // indirect
-	github.com/spf13/pflag v1.0.5 // indirect
-	golang.org/x/net v0.20.0 // indirect
-	golang.org/x/sync v0.6.0 // indirect
-	golang.org/x/sys v0.16.0 // indirect
+	github.com/oapi-codegen/runtime v1.9.1 // indirect
+	github.com/spf13/pflag v1.1.0 // indirect
+	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
 )
