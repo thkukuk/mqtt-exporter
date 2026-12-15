@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	log "github.com/thkukuk/mqtt-exporter/pkg/logger"
@@ -42,6 +43,21 @@ func WriteEntry(client influxdb2.Client, config InfluxDBConfig, measurement stri
 	return nil
 }
 
+// isPermissionError reports whether err comes from the InfluxDB API
+// rejecting the request outright (invalid/unauthorized token), as opposed
+// to the request succeeding but returning no matching bucket/organization.
+// A token that is only scoped for writing data (no read/list permission)
+// also ends up with an empty result instead of 401/403, which looks
+// identical to a genuinely missing bucket or organization and cannot be
+// told apart here.
+func isPermissionError(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := strings.ToLower(err.Error())
+	return strings.Contains(msg, "unauthorized") || strings.Contains(msg, "forbidden")
+}
+
 func createDatabase(client influxdb2.Client, config *InfluxDBConfig) error {
 	if Verbose {
 		log.Debug("Check if the database needs to be created...")
@@ -49,17 +65,25 @@ func createDatabase(client influxdb2.Client, config *InfluxDBConfig) error {
 	ctx := context.Background()
 
 	bucket, err := client.BucketsAPI().FindBucketByName(ctx, config.Database)
-	if Verbose && err != nil {
-		log.Debugf("Error finding bucket %q: %v", config.Database, err)
-	}
 	// so we found the database
 	if bucket != nil {
 		return nil
+	}
+	if isPermissionError(err) {
+		return fmt.Errorf("token has no permission to look up bucket %q: %v",
+			config.Database, err)
+	}
+	if Verbose && err != nil {
+		log.Debugf("Error finding bucket %q: %v", config.Database, err)
 	}
 
 	// Get organization that will own new bucket
 	org, err := client.OrganizationsAPI().FindOrganizationByName(ctx, config.Organization)
 	if err != nil {
+		if isPermissionError(err) {
+			return fmt.Errorf("token has no permission to look up organization %q: %v",
+				config.Organization, err)
+		}
 		return fmt.Errorf("Error finding organization %q: %v",
 			config.Organization, err)
 	}
@@ -107,7 +131,11 @@ func ConnectInfluxDB(config *InfluxDBConfig) (influxdb2.Client, error) {
 
 	err = createDatabase(client, config)
 	if err != nil {
-		log.Warnf("Cannot verify database, maybe InfluxDB v1 is used? Please make sure it exists.")
+		if isPermissionError(err) {
+			log.Warnf("Cannot verify database %q: token has insufficient permissions to list buckets/organizations.", config.Database)
+		} else {
+			log.Warnf("Cannot verify database %q exists. This also happens with a write-only scoped API token (listing is filtered to an empty result instead of failing), or if InfluxDB v1 is used. Please make sure the bucket exists.", config.Database)
+		}
 		if Verbose {
 			log.Debug(err)
 		}
