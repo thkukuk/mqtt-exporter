@@ -129,18 +129,18 @@ func Error(args ...interface{}) {
     lock.Unlock()
 }
 
-// Errorf logs a message at level Error to stdout.
+// Errorf logs a message at level Error to stderr.
 func Errorf(format string, args ...interface{}) {
     lock.Lock()
-    logrus.SetOutput(os.Stdout)
+    logrus.SetOutput(os.Stderr)
     logrus.Errorf(format, args...)
     lock.Unlock()
 }
 
-// Errorln logs a message at level Error to stdout.
+// Errorln logs a message at level Error to stderr.
 func Errorln(args ...interface{}) {
     lock.Lock()
-    logrus.SetOutput(os.Stdout)
+    logrus.SetOutput(os.Stderr)
     logrus.Errorln(args...)
     lock.Unlock()
 }
@@ -153,18 +153,18 @@ func Fatal(args ...interface{}) {
     lock.Unlock()
 }
 
-// Fatalf logs a message at level Fatal to stdout.
+// Fatalf logs a message at level Fatal to stderr.
 func Fatalf(format string, args ...interface{}) {
     lock.Lock()
-    logrus.SetOutput(os.Stdout)
+    logrus.SetOutput(os.Stderr)
     logrus.Fatalf(format, args...)
     lock.Unlock()
 }
 
-// Fatalln logs a message at level Fatal to stdout.
+// Fatalln logs a message at level Fatal to stderr.
 func Fatalln(args ...interface{}) {
     lock.Lock()
-    logrus.SetOutput(os.Stdout)
+    logrus.SetOutput(os.Stderr)
     logrus.Fatalln(args...)
     lock.Unlock()
 }
@@ -177,18 +177,18 @@ func Panic(args ...interface{}) {
     lock.Unlock()
 }
 
-// Panicf logs a message at level Panic to stdout.
+// Panicf logs a message at level Panic to stderr.
 func Panicf(format string, args ...interface{}) {
     lock.Lock()
-    logrus.SetOutput(os.Stdout)
+    logrus.SetOutput(os.Stderr)
     logrus.Panicf(format, args...)
     lock.Unlock()
 }
 
-// Panicln logs a message at level Panic to stdout.
+// Panicln logs a message at level Panic to stderr.
 func Panicln(args ...interface{}) {
     lock.Lock()
-    logrus.SetOutput(os.Stdout)
+    logrus.SetOutput(os.Stderr)
     logrus.Panicln(args...)
     lock.Unlock()
 }
